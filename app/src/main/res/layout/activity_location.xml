@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#121212"
+    android:padding="16dp">
+
+    <Button
+        android:id="@+id/btn_back_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="← Назад"
+        android:textSize="16sp"
+        android:background="@android:color/transparent"
+        android:textColor="#4caf50"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Данные о местоположении"
+        android:textSize="24sp"
+        android:textColor="#ffffff"
+        android:gravity="center"
+        android:layout_marginBottom="24dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#1e1e1e"
+        android:padding="16dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Широта (Latitude):"
+            android:textSize="16sp"
+            android:textColor="#bbbbbb"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tv_latitude"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Не доступно"
+            android:textSize="18sp"
+            android:textColor="#ffffff"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Долгота (Longitude):"
+            android:textSize="16sp"
+            android:textColor="#bbbbbb"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tv_longitude"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Не доступно"
+            android:textSize="18sp"
+            android:textColor="#ffffff"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Высота (Altitude):"
+            android:textSize="16sp"
+            android:textColor="#bbbbbb"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tv_altitude"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Не доступно"
+            android:textSize="18sp"
+            android:textColor="#ffffff"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Текущее время:"
+            android:textSize="16sp"
+            android:textColor="#bbbbbb"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tv_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Не доступно"
+            android:textSize="18sp"
+            android:textColor="#ffffff"/>
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btn_get_location"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Получить местоположение"
+        android:textSize="18sp"
+        android:padding="16dp"
+        android:background="#4caf50"
+        android:textColor="#ffffff"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btn_save_to_file"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Записать в файл"
+        android:textSize="18sp"
+        android:padding="16dp"
+        android:background="#2196f3"
+        android:textColor="#ffffff"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:id="@+id/tv_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Статус: Ожидание..."
+        android:textSize="14sp"
+        android:textColor="#bbbbbb"
+        android:gravity="center"/>
+
+</LinearLayout>

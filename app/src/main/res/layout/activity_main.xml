@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#121212"
+    android:padding="32dp"
+    tools:context=".MainActivity">
+
+    <Button
+        android:id="@+id/btnCalculator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Калькулятор"
+        android:textSize="20sp"
+        android:layout_margin="8dp"
+        android:padding="16dp"
+        android:background="#4caf50"
+        android:textColor="#ffffff"/>
+
+    <Button
+        android:id="@+id/btnMusicPlayer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Музыкальный плеер"
+        android:textSize="20sp"
+        android:layout_margin="8dp"
+        android:padding="16dp"
+        android:background="#2196f3"
+        android:textColor="#ffffff"/>
+
+    <Button
+        android:id="@+id/btnLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Локация"
+        android:textSize="20sp"
+        android:layout_margin="8dp"
+        android:padding="16dp"
+        android:background="#ff9800"
+        android:textColor="#ffffff"/>
+
+</LinearLayout>
