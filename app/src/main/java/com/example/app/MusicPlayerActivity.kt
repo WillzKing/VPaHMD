@@ -164,8 +164,13 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         if (trackList.isNotEmpty()) {
             updateTrackList()
-            if (!mediaPlayer.isPlaying) {
-                playTrack(0)
+            if (trackList.isNotEmpty()) {
+                val fileName = File(trackList[0]).name
+                val nameWithoutExtension = fileName.substringBeforeLast(".")
+                tvCurrentTrack.text = nameWithoutExtension
+                tvCurrentTime.text = "0:00"
+                tvTotalTime.text = "0:00"
+                seekBar.progress = 0
             }
             Toast.makeText(this, "Найдено треков: $totalFilesFound", Toast.LENGTH_SHORT).show()
         } else {
@@ -266,7 +271,6 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         listViewTracks.setOnItemClickListener { _, _, position, _ ->
             if (trackList.isNotEmpty() && position < trackList.size) {
-
                 currentPosition = 0
                 playTrack(position)
             }

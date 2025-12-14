@@ -1,11 +1,7 @@
 package com.example.app
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -18,9 +14,14 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.util.Log
 
 class LocationActivity : AppCompatActivity(), LocationListener {
 
@@ -31,12 +32,14 @@ class LocationActivity : AppCompatActivity(), LocationListener {
     private lateinit var tvTime: TextView
     private lateinit var tvStatus: TextView
     private lateinit var btnGetLocation: Button
-    private lateinit var btnSaveToFile: Button
 
     private var currentLocation: Location? = null
+    private var isLocationRequested = false
 
     companion object {
         private const val PERMISSION_REQUEST_CODE = 100
+        private const val LOCATION_UPDATE_INTERVAL = 5000L // 5 секунд
+        private const val LOCATION_UPDATE_DISTANCE = 10f // 10 метров
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +52,6 @@ class LocationActivity : AppCompatActivity(), LocationListener {
         tvTime = findViewById(R.id.tv_time)
         tvStatus = findViewById(R.id.tv_status)
         btnGetLocation = findViewById(R.id.btn_get_location)
-        btnSaveToFile = findViewById(R.id.btn_save_to_file)
 
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
@@ -58,11 +60,8 @@ class LocationActivity : AppCompatActivity(), LocationListener {
         }
 
         btnGetLocation.setOnClickListener {
+            isLocationRequested = true
             getLocation()
-        }
-
-        btnSaveToFile.setOnClickListener {
-            Toast.makeText(this, "Функция записи в файл будет добавлена", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -72,27 +71,33 @@ class LocationActivity : AppCompatActivity(), LocationListener {
             if (isLocationEnabled()) {
                 tvStatus.text = "Статус: Получение данных..."
 
-                var location: Location? = null
-
                 try {
-                    location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                    locationManager.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER,
+                        LOCATION_UPDATE_INTERVAL,
+                        LOCATION_UPDATE_DISTANCE,
+                        this
+                    )
 
-                    if (location == null) {
-                        location = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                    locationManager.requestLocationUpdates(
+                        LocationManager.NETWORK_PROVIDER,
+                        LOCATION_UPDATE_INTERVAL,
+                        LOCATION_UPDATE_DISTANCE,
+                        this
+                    )
+
+                    val gpsLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                    val networkLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+
+                    val location = gpsLocation ?: networkLocation
+                    if (location != null) {
+                        onLocationChanged(location)
                     }
 
                 } catch (e: SecurityException) {
                     e.printStackTrace()
-                }
-
-                if (location != null) {
-                    currentLocation = location
-                    updateLocationUI(location)
-                    tvStatus.text = "Статус: Данные получены"
-                    Toast.makeText(this, "Местоположение получено", Toast.LENGTH_SHORT).show()
-                } else {
-                    tvStatus.text = "Статус: Нет данных о местоположении"
-                    Toast.makeText(this, "Нет данных о местоположении", Toast.LENGTH_SHORT).show()
+                    tvStatus.text = "Статус: Ошибка безопасности"
+                    Toast.makeText(this, "Ошибка доступа к местоположению", Toast.LENGTH_SHORT).show()
                 }
             } else {
                 tvStatus.text = "Статус: GPS отключен"
@@ -104,10 +109,20 @@ class LocationActivity : AppCompatActivity(), LocationListener {
         }
     }
 
+    override fun onLocationChanged(location: Location) {
+        currentLocation = location
+        updateLocationUI(location)
+        saveLocationToJson(location)
+
+        if (isLocationRequested) {
+            tvStatus.text = "Статус: Данные получены и сохранены"
+            Toast.makeText(this, "Местоположение обновлено", Toast.LENGTH_SHORT).show()
+            isLocationRequested = false
+        }
+    }
+
     private fun updateLocationUI(location: Location) {
-
         val currentTime = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()).format(Date())
-
 
         tvLatitude.text = String.format("%.6f", location.latitude)
         tvLongitude.text = String.format("%.6f", location.longitude)
@@ -119,6 +134,62 @@ class LocationActivity : AppCompatActivity(), LocationListener {
         }
 
         tvTime.text = currentTime
+    }
+
+    private fun saveLocationToJson(location: Location) {
+        try {
+            val dateFormat = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+            val currentTime = dateFormat.format(Date())
+
+            val locationData = JSONObject().apply {
+                put("latitude", location.latitude)
+                put("longitude", location.longitude)
+                put("altitude", if (location.hasAltitude()) location.altitude else "null")
+                put("accuracy", location.accuracy)
+                put("provider", location.provider)
+                put("timestamp", currentTime)
+                put("unix_timestamp", System.currentTimeMillis())
+            }
+
+            val fileNameFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val fileName = "location_data_${fileNameFormat.format(Date())}.json"
+
+            val file = File(getExternalFilesDir(null), fileName)
+
+            val locationsArray = JSONArray()
+            val existingData = JSONObject()
+
+            if (file.exists()) {
+                try {
+                    val content = file.readText()
+                    if (content.isNotEmpty()) {
+                        val existingJson = JSONObject(content)
+                        if (existingJson.has("locations")) {
+                            val existingArray = existingJson.getJSONArray("locations")
+                            for (i in 0 until existingArray.length()) {
+                                locationsArray.put(existingArray.get(i))
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("LocationActivity", "Ошибка чтения файла: ${e.message}")
+                }
+            }
+
+            locationsArray.put(locationData)
+            existingData.put("locations", locationsArray)
+
+            val fileWriter = FileWriter(file)
+            fileWriter.write(existingData.toString(2))
+            fileWriter.close()
+
+            Log.d("LocationActivity", "Данные сохранены в: ${file.absolutePath}")
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Ошибка при сохранении данных: ${e.message}", Toast.LENGTH_SHORT).show()
+            Log.e("LocationActivity", "Ошибка сохранения: ${e.message}", e)
+        }
     }
 
     private fun checkPermissions(): Boolean {
@@ -169,19 +240,29 @@ class LocationActivity : AppCompatActivity(), LocationListener {
         }
     }
 
-    override fun onLocationChanged(location: Location) {
-
+    @SuppressLint("MissingPermission")
+    override fun onResume() {
+        super.onResume()
+        if (checkPermissions() && isLocationEnabled()) {
+            if (isLocationRequested || currentLocation != null) {
+                try {
+                    locationManager.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER,
+                        LOCATION_UPDATE_INTERVAL,
+                        LOCATION_UPDATE_DISTANCE,
+                        this
+                    )
+                } catch (e: SecurityException) {
+                }
+            }
+        }
     }
 
-    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
-
-    }
-
-    override fun onProviderEnabled(provider: String) {
-        Toast.makeText(this, "Провайдер $provider включен", Toast.LENGTH_SHORT).show()
-    }
-
-    override fun onProviderDisabled(provider: String) {
-        Toast.makeText(this, "Провайдер $provider отключен", Toast.LENGTH_SHORT).show()
+    override fun onPause() {
+        super.onPause()
+        try {
+            locationManager.removeUpdates(this)
+        } catch (e: Exception) {
+        }
     }
 }
