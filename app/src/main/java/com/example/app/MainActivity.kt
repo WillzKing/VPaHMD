@@ -30,5 +30,9 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, LocationActivity::class.java)
             startActivity(intent)
         }
+        findViewById<Button>(R.id.btnZmq).setOnClickListener {
+            val intent = Intent(this, ZmqActivity::class.java)
+            startActivity(intent)
+        }
     }
 }
