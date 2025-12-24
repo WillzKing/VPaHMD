@@ -42,4 +42,15 @@
         android:background="#ff9800"
         android:textColor="#ffffff"/>
 
+    <Button
+        android:id="@+id/btnZmq"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ZMQ Клиент-Сервер"
+        android:textSize="20sp"
+        android:layout_margin="8dp"
+        android:padding="16dp"
+        android:background="#9c27b0"
+        android:textColor="#ffffff"/>
+
 </LinearLayout>
